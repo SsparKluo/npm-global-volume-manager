@@ -1,0 +1,291 @@
+# Docker Compose Examples for Universal NPM Global Volume Manager
+# Copy and adapt these examples for your projects
+
+version: '3.8'
+
+# === BASIC FRONTEND PROJECT ===
+services:
+  frontend:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+
+volumes:
+  myproject_npm:
+    external: true
+  myproject_config:
+    external: true
+  myproject_local:
+    external: true
+
+# === FULL-STACK APPLICATION ===
+services:
+  frontend:
+    image: node:18-alpine
+    volumes:
+      - myapp_frontend_npm:/home/node/.npm-global
+      - myapp_frontend_config:/home/node/.config
+      - myapp_frontend_local:/home/node/.local
+      - ./frontend:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+
+  backend:
+    image: node:18-alpine
+    volumes:
+      - myapp_backend_npm:/home/node/.npm-global
+      - myapp_backend_config:/home/node/.config
+      - myapp_backend_local:/home/node/.local
+      - ./backend:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://user:pass@db:5432/myapp
+    working_dir: /app
+    command: sh -c "npm install && npm run start:dev"
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=myapp
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  myapp_frontend_npm:
+    external: true
+  myapp_frontend_config:
+    external: true
+  myapp_frontend_local:
+    external: true
+  myapp_backend_npm:
+    external: true
+  myapp_backend_config:
+    external: true
+  myapp_backend_local:
+    external: true
+  postgres_data:
+
+# === MONOREPO PROJECT ===
+services:
+  # Shared tools container
+  tools:
+    image: node:18-alpine
+    volumes:
+      - monorepo_tools_npm:/home/node/.npm-global
+      - monorepo_tools_config:/home/node/.config
+      - monorepo_tools_local:/home/node/.local
+      - .:/workspace
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /workspace
+    command: sh -c "while true; do sleep 3600; done"
+    profiles:
+      - tools
+
+  # Frontend app
+  frontend:
+    image: node:18-alpine
+    volumes:
+      - monorepo_tools_npm:/home/node/.npm-global
+      - monorepo_tools_config:/home/node/.config
+      - monorepo_tools_local:/home/node/.local
+      - .:/workspace
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /workspace/apps/frontend
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+
+  # Backend app
+  backend:
+    image: node:18-alpine
+    volumes:
+      - monorepo_tools_npm:/home/node/.npm-global
+      - monorepo_tools_config:/home/node/.config
+      - monorepo_tools_local:/home/node/.local
+      - .:/workspace
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /workspace/apps/backend
+    command: sh -c "npm install && npm run start:dev"
+    ports:
+      - "8000:8000"
+
+  # Package manager
+  package-manager:
+    image: node:18-alpine
+    volumes:
+      - monorepo_tools_npm:/home/node/.npm-global
+      - monorepo_tools_config:/home/node/.config
+      - monorepo_tools_local:/home/node/.local
+      - .:/workspace
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /workspace
+    command: sh -c "lerna bootstrap"
+    profiles:
+      - bootstrap
+
+volumes:
+  monorepo_tools_npm:
+    external: true
+  monorepo_tools_config:
+    external: true
+  monorepo_tools_local:
+    external: true
+
+# === CI/CD PIPELINE EXAMPLE ===
+services:
+  # Build stage
+  builder:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=production
+    working_dir: /app
+    command: sh -c "npm ci && npm run build"
+    profiles:
+      - build
+
+  # Test stage
+  tester:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=test
+    working_dir: /app
+    command: sh -c "npm ci && npm test"
+    profiles:
+      - test
+
+  # Lint stage
+  linter:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /app
+    command: sh -c "npm ci && npm run lint"
+    profiles:
+      - lint
+
+  # Security scan stage
+  security:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+    working_dir: /app
+    command: sh -c "npm audit && snyk test"
+    profiles:
+      - security
+
+volumes:
+  myproject_npm:
+    external: true
+  myproject_config:
+    external: true
+  myproject_local:
+    external: true
+
+# === DEVELOPMENT ENVIRONMENT WITH HOT RELOAD ===
+services:
+  app:
+    image: node:18-alpine
+    volumes:
+      - myproject_npm:/home/node/.npm-global
+      - myproject_config:/home/node/.config
+      - myproject_local:/home/node/.local
+      - .:/app
+      - /app/node_modules
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+      - CHOKIDAR_USEPOLLING=true
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    ports:
+      - "3000:3000"
+      - "9229:9229"  # Debug port
+    stdin_open: true
+    tty: true
+
+  # Database for development
+  db:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_USER=devuser
+      - POSTGRES_PASSWORD=devpass
+      - POSTGRES_DB=devdb
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  # Redis for development
+  redis:
+    image: redis:6-alpine
+    volumes:
+      - redis_dev_data:/data
+    ports:
+      - "6379:6379"
+
+volumes:
+  myproject_npm:
+    external: true
+  myproject_config:
+    external: true
+  myproject_local:
+    external: true
+  postgres_dev_data:
+  redis_dev_data:

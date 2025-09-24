@@ -1,0 +1,111 @@
+# Example package lists for different project types
+# Copy the relevant section to your packages.txt file
+
+# === FRONTEND DEVELOPMENT ===
+# React/Vue/Angular development tools
+typescript
+@typescript-eslint/parser
+@typescript-eslint/eslint-plugin
+prettier
+eslint-config-prettier
+vite
+@vitejs/plugin-react
+@vitejs/plugin-vue
+
+# === BACKEND DEVELOPMENT ===
+# Node.js backend tools
+nodemon
+pm2
+npm-check-updates
+ts-node
+@types/node
+jest
+@types/jest
+
+# === DEVOPS TOOLS ===
+# CI/CD and deployment tools
+serverless
+aws-cdk
+terraform
+dockerfile-language-server
+yaml-language-server
+
+# === CODE QUALITY ===
+# Linting and formatting tools
+eslint
+eslint-plugin-react
+eslint-plugin-vue
+stylelint
+husky
+lint-staged
+commitizen
+cz-conventional-changelog
+
+# === TESTING ===
+# Testing frameworks and utilities
+jest
+cypress
+playwright
+mocha
+chai
+supertest
+@testing-library/react
+@testing-library/vue
+
+# === BUILD TOOLS ===
+# Webpack and build tools
+webpack
+webpack-cli
+webpack-dev-server
+babel-loader
+css-loader
+sass-loader
+postcss
+autoprefixer
+
+# === MONOREPO TOOLS ===
+# Multi-package repository tools
+lerna
+nx
+rush
+changesets
+
+# === DOCUMENTATION ===
+# Documentation generation tools
+vuepress
+docusaurus
+typedoc
+swagger-jsdoc
+
+# === AI/ML TOOLS ===
+# AI and machine learning tools
+opencode-ai
+@tensorflow/tfjs-node
+ml5
+
+# === MOBILE DEVELOPMENT ===
+# React Native and mobile tools
+react-native-cli
+expo-cli
+cordova
+ionic
+
+# === DESKTOP DEVELOPMENT ===
+# Electron and desktop tools
+electron
+electron-builder
+electron-packager
+
+# === SECURITY TOOLS ===
+# Security scanning and analysis
+npm audit
+snyk
+retire.js
+helmet
+
+# === PERFORMANCE TOOLS ===
+# Performance monitoring and optimization
+autocannon
+0x
+clinic.js
+lighthouse

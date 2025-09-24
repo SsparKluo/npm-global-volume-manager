@@ -1,0 +1,179 @@
+{
+  "categories": {
+    "frontend": {
+      "name": "Frontend Development",
+      "description": "Tools for React, Vue, Angular, and general frontend development",
+      "packages": [
+        "typescript",
+        "@typescript-eslint/parser",
+        "@typescript-eslint/eslint-plugin",
+        "prettier",
+        "eslint-config-prettier",
+        "vite",
+        "@vitejs/plugin-react",
+        "@vitejs/plugin-vue"
+      ]
+    },
+    "backend": {
+      "name": "Backend Development",
+      "description": "Node.js server-side development tools",
+      "packages": [
+        "nodemon",
+        "pm2",
+        "npm-check-updates",
+        "ts-node",
+        "@types/node",
+        "jest",
+        "@types/jest"
+      ]
+    },
+    "devops": {
+      "name": "DevOps Tools",
+      "description": "CI/CD, deployment, and infrastructure tools",
+      "packages": [
+        "serverless",
+        "aws-cdk",
+        "terraform",
+        "dockerfile-language-server",
+        "yaml-language-server"
+      ]
+    },
+    "quality": {
+      "name": "Code Quality",
+      "description": "Linting, formatting, and code quality tools",
+      "packages": [
+        "eslint",
+        "eslint-plugin-react",
+        "eslint-plugin-vue",
+        "stylelint",
+        "husky",
+        "lint-staged",
+        "commitizen",
+        "cz-conventional-changelog"
+      ]
+    },
+    "testing": {
+      "name": "Testing",
+      "description": "Testing frameworks and utilities",
+      "packages": [
+        "jest",
+        "cypress",
+        "playwright",
+        "mocha",
+        "chai",
+        "supertest",
+        "@testing-library/react",
+        "@testing-library/vue"
+      ]
+    },
+    "build": {
+      "name": "Build Tools",
+      "description": "Webpack, Babel, and build automation tools",
+      "packages": [
+        "webpack",
+        "webpack-cli",
+        "webpack-dev-server",
+        "babel-loader",
+        "css-loader",
+        "sass-loader",
+        "postcss",
+        "autoprefixer"
+      ]
+    },
+    "monorepo": {
+      "name": "Monorepo Tools",
+      "description": "Multi-package repository management tools",
+      "packages": [
+        "lerna",
+        "nx",
+        "rush",
+        "changesets"
+      ]
+    },
+    "documentation": {
+      "name": "Documentation",
+      "description": "Documentation generation and site tools",
+      "packages": [
+        "vuepress",
+        "docusaurus",
+        "typedoc",
+        "swagger-jsdoc"
+      ]
+    },
+    "ai": {
+      "name": "AI/ML Tools",
+      "description": "Artificial intelligence and machine learning tools",
+      "packages": [
+        "opencode-ai",
+        "@tensorflow/tfjs-node",
+        "ml5"
+      ]
+    },
+    "mobile": {
+      "name": "Mobile Development",
+      "description": "React Native and mobile development tools",
+      "packages": [
+        "react-native-cli",
+        "expo-cli",
+        "cordova",
+        "ionic"
+      ]
+    },
+    "desktop": {
+      "name": "Desktop Development",
+      "description": "Electron and desktop application tools",
+      "packages": [
+        "electron",
+        "electron-builder",
+        "electron-packager"
+      ]
+    },
+    "security": {
+      "name": "Security Tools",
+      "description": "Security scanning and vulnerability assessment tools",
+      "packages": [
+        "npm",
+        "snyk",
+        "retire.js",
+        "helmet"
+      ]
+    },
+    "performance": {
+      "name": "Performance Tools",
+      "description": "Performance monitoring and optimization tools",
+      "packages": [
+        "autocannon",
+        "0x",
+        "clinic.js",
+        "lighthouse"
+      ]
+    }
+  },
+  "presets": {
+    "fullstack": {
+      "name": "Full Stack Development",
+      "description": "Complete setup for full-stack JavaScript development",
+      "categories": ["frontend", "backend", "quality", "testing"]
+    },
+    "modern-web": {
+      "name": "Modern Web Development",
+      "description": "Tools for modern web application development",
+      "categories": ["frontend", "build", "quality", "testing"]
+    },
+    "devops-engineer": {
+      "name": "DevOps Engineer",
+      "description": "Tools for DevOps and infrastructure management",
+      "categories": ["devops", "quality", "security"]
+    },
+    "ai-developer": {
+      "name": "AI Developer",
+      "description": "Tools for AI/ML development with JavaScript",
+      "categories": ["ai", "backend", "testing"]
+    },
+    "mobile-developer": {
+      "name": "Mobile Developer",
+      "description": "Tools for React Native and mobile development",
+      "categories": ["mobile", "frontend", "testing"]
+    }
+  }
+}
