@@ -14,6 +14,8 @@ DEFAULT_UID="${NPM_GLOBAL_UID:-1000}"
 DEFAULT_GID="${NPM_GLOBAL_GID:-1000}"
 DEFAULT_NPM_CONFIG="${NPM_GLOBAL_CONFIG:-}"
 DEFAULT_CACHE_DIR="${NPM_GLOBAL_CACHE_DIR:-/tmp/.npm}"
+DEFAULT_REMOVE_CONTAINER="${NPM_GLOBAL_REMOVE_CONTAINER:-true}"
+DEFAULT_REMOVE_IMAGE="${NPM_GLOBAL_REMOVE_IMAGE:-false}"
 
 # Parse command line arguments
 PACKAGES=""
@@ -35,6 +37,8 @@ ENV_VARS=""
 NPM_ENV_VARS=""
 NPM_CONFIG="$DEFAULT_NPM_CONFIG"
 CACHE_DIR="$DEFAULT_CACHE_DIR"
+REMOVE_CONTAINER="$DEFAULT_REMOVE_CONTAINER"
+REMOVE_IMAGE="$DEFAULT_REMOVE_IMAGE"
 
 while [ $# -gt 0 ]; do
     case $1 in
@@ -102,16 +106,32 @@ while [ $# -gt 0 ]; do
             NPM_ENV_VARS="$NPM_ENV_VARS $2"
             shift 2
             ;;
-        --npm-config, -nc)
+        --npm-config|-nc)
             DEFAULT_NPM_CONFIG="$2"
             shift 2
             ;;
-        --cache-dir, -cd)
+        --cache-dir|-cd)
             DEFAULT_CACHE_DIR="$2"
             shift 2
             ;;
         --no-cache)
             DEFAULT_CACHE_DIR=""
+            shift
+            ;;
+        --remove-container|-rc)
+            REMOVE_CONTAINER=true
+            shift
+            ;;
+        --keep-container|-kc)
+            REMOVE_CONTAINER=false
+            shift
+            ;;
+        --remove-image|-ri)
+            REMOVE_IMAGE=true
+            shift
+            ;;
+        --keep-image|-ki)
+            REMOVE_IMAGE=false
             shift
             ;;
         --verbose|-v)
@@ -236,6 +256,12 @@ if [ "$SHOW_HELP" = true ]; then
     echo "    --no-cache                  Disable npm cache"
     echo "    --verbose, -v               Enable verbose output"
     echo ""
+    echo "  Cleanup Options:"
+    echo "    --remove-container, -rc     Remove temporary container [default: $DEFAULT_REMOVE_CONTAINER]"
+    echo "    --keep-container, -kc       Keep temporary container"
+    echo "    --remove-image, -ri         Remove Docker image [default: $DEFAULT_REMOVE_IMAGE]"
+    echo "    --keep-image, -ki           Keep Docker image"
+    echo ""
     echo "  User Configuration:"
     echo "    --user, -u USER               Container username [default: $DEFAULT_USER]"
     echo "    --uid, -uid UID               Container user ID [default: $DEFAULT_UID]"
@@ -257,6 +283,8 @@ if [ "$SHOW_HELP" = true ]; then
     echo "  NPM_GLOBAL_GID                Default container group ID"
     echo "  NPM_GLOBAL_CONFIG            Default npm configuration"
     echo "  NPM_GLOBAL_CACHE_DIR        Default npm cache directory"
+    echo "  NPM_GLOBAL_REMOVE_CONTAINER Remove temporary container [default: $DEFAULT_REMOVE_CONTAINER]"
+    echo "  NPM_GLOBAL_REMOVE_IMAGE     Remove Docker image [default: $DEFAULT_REMOVE_IMAGE]"
     echo ""
     echo "DESCRIPTION:"
     echo "  This script creates external Docker volumes for global npm packages and"
@@ -271,6 +299,8 @@ if [ "$SHOW_HELP" = true ]; then
     echo "  $0 --user appuser --uid 1001 --gid 1001 --force"
     echo "  $0 --npm-config 'save-exact=true,progress=false' --cache-dir /tmp/npm-cache"
     echo "  $0 --no-cache --verbose"
+    echo "  $0 --remove-image --keep-container"
+    echo "  $0 --remove-container --keep-image"
     echo ""
     echo "PACKAGE FILE FORMATS:"
     echo "  TXT: One package per line"
@@ -563,8 +593,10 @@ fi
 # Apply additional npm configuration if provided
 if [ -n "$NPM_CONFIG" ]; then
     echo "🔧 Applying additional NPM configuration..."
-    IFS=',' read -ra config_pairs <<< "$NPM_CONFIG"
-    for config_pair in "${config_pairs[@]}"; do
+    # Use printf and pipe instead of bash-specific <<< syntax
+    printf "%s\n" "$NPM_CONFIG" | IFS=',' read -r config_pairs
+    # Process each config pair
+    echo "$NPM_CONFIG" | tr ',' '\n' | while IFS= read -r config_pair; do
         key=$(echo "$config_pair" | cut -d'=' -f1)
         value=$(echo "$config_pair" | cut -d'=' -f2-)
         if [ -n "$key" ] && [ -n "$value" ]; then
@@ -656,10 +688,51 @@ echo ""
 echo "📋 All installed global packages:"
 docker exec "$temp_container" npm list -g --depth=0
 
-# Clean up
-echo "🧹 Cleaning up temporary container..."
-if ! docker rm -f "$temp_container" >/dev/null 2>&1; then
-    echo "⚠️  Warning: Failed to remove temporary container"
+# Clean up - Interactive options
+echo ""
+echo "========================================="
+echo "🧹 Cleanup Options"
+echo "========================================="
+
+# Container cleanup
+if [ "$REMOVE_CONTAINER" = true ]; then
+    echo "📦 Temporary container: $temp_container"
+    read -p "Remove temporary container? [Y/n]: " -r remove_container_answer
+    if [[ $remove_container_answer =~ ^[Nn]$ ]]; then
+        echo "📋 Keeping temporary container: $temp_container"
+        echo "   You can remove it later with: docker rm -f $temp_container"
+    else
+        echo "🗑️  Removing temporary container..."
+        if docker rm -f "$temp_container" >/dev/null 2>&1; then
+            echo "✅ Temporary container removed successfully"
+        else
+            echo "⚠️  Warning: Failed to remove temporary container"
+        fi
+    fi
+else
+    echo "📋 Keeping temporary container: $temp_container (as requested)"
+    echo "   You can remove it later with: docker rm -f $temp_container"
+fi
+
+# Image cleanup
+if [ "$REMOVE_IMAGE" = true ]; then
+    echo ""
+    echo "🖼️  Docker image: $IMAGE"
+    read -p "Remove Docker image? [y/N]: " -r remove_image_answer
+    if [[ $remove_image_answer =~ ^[Yy]$ ]]; then
+        echo "🗑️  Removing Docker image..."
+        if docker rmi "$IMAGE" >/dev/null 2>&1; then
+            echo "✅ Docker image removed successfully"
+        else
+            echo "⚠️  Warning: Failed to remove Docker image"
+            echo "   It might be in use by other containers"
+        fi
+    else
+        echo "📋 Keeping Docker image: $IMAGE"
+    fi
+else
+    echo ""
+    echo "📋 Keeping Docker image: $IMAGE (as requested)"
 fi
 
 echo ""
@@ -693,4 +766,9 @@ echo "    $package_name --help"
 echo ""
 echo "Note: Global npm packages are installed in /home/$USER_NAME/.npm-global"
 echo "      This avoids permission issues and allows proper volume mounting"
+echo ""
+echo "Cleanup commands:"
+echo "  Remove volumes: docker volume rm $NPM_VOLUME $CONFIG_VOLUME $LOCAL_VOLUME"
+echo "  Remove container: docker rm -f $temp_container"
+echo "  Remove image: docker rmi $IMAGE"
 echo ""
