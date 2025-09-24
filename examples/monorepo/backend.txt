@@ -1,0 +1,6 @@
+# Monorepo Backend Packages
+nodemon
+ts-node
+@types/node
+jest
+supertest

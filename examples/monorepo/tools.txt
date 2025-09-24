@@ -1,0 +1,10 @@
+# Monorepo Shared Tools
+typescript
+eslint
+prettier
+lerna
+nx
+husky
+commitizen
+@commitlint/cli
+@commitlint/config-conventional

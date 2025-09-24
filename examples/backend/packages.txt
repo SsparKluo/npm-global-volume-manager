@@ -1,0 +1,10 @@
+# Backend Development Packages
+nodemon
+pm2
+npm-check-updates
+ts-node
+@types/node
+jest
+supertest
+dotenv
+cross-env

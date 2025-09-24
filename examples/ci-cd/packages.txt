@@ -1,0 +1,8 @@
+# CI/CD Pipeline Packages
+npm
+jest
+eslint
+prettier
+snyk
+@types/node
+typescript

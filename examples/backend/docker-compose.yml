@@ -1,0 +1,54 @@
+# Backend Project Example (Node.js/Express)
+# Usage: ./setup-global-npm-volume.sh --volume-prefix backend --packages packages.txt
+
+version: '3.8'
+
+services:
+  backend:
+    image: node:18-alpine
+    volumes:
+      - backend_npm:/home/node/.npm-global
+      - backend_config:/home/node/.config
+      - backend_local:/home/node/.local
+      - .:/app
+      - /app/node_modules
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://user:pass@db:5432/myapp
+    working_dir: /app
+    command: sh -c "npm install && npm run start:dev"
+    ports:
+      - "8000:8000"
+      - "9229:9229"  # Debug port
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:13-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=myapp
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:6-alpine
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+
+volumes:
+  backend_npm:
+    external: true
+  backend_config:
+    external: true
+  backend_local:
+    external: true
+  postgres_data:
+  redis_data:

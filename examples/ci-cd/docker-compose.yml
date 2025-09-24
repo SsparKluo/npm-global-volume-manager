@@ -1,0 +1,76 @@
+# CI/CD Pipeline Example
+# Usage: ./setup-global-npm-volume.sh --volume-prefix ci-cd --packages packages.txt
+
+version: '3.8'
+
+services:
+  # Build stage
+  builder:
+    image: node:18-alpine
+    volumes:
+      - ci_cd_npm:/home/node/.npm-global
+      - ci_cd_config:/home/node/.config
+      - ci_cd_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=production
+    working_dir: /app
+    command: sh -c "npm ci && npm run build"
+    profiles:
+      - build
+
+  # Test stage
+  tester:
+    image: node:18-alpine
+    volumes:
+      - ci_cd_npm:/home/node/.npm-global
+      - ci_cd_config:/home/node/.config
+      - ci_cd_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=test
+    working_dir: /app
+    command: sh -c "npm ci && npm test"
+    profiles:
+      - test
+
+  # Lint stage
+  linter:
+    image: node:18-alpine
+    volumes:
+      - ci_cd_npm:/home/node/.npm-global
+      - ci_cd_config:/home/node/.config
+      - ci_cd_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+      - NODE_ENV=development
+    working_dir: /app
+    command: sh -c "npm ci && npm run lint"
+    profiles:
+      - lint
+
+  # Security scan stage
+  security:
+    image: node:18-alpine
+    volumes:
+      - ci_cd_npm:/home/node/.npm-global
+      - ci_cd_config:/home/node/.config
+      - ci_cd_local:/home/node/.local
+      - .:/app
+    environment:
+      - PATH=/home/node/.npm-global/bin:$PATH
+    working_dir: /app
+    command: sh -c "npm audit && snyk test"
+    profiles:
+      - security
+
+volumes:
+  ci_cd_npm:
+    external: true
+  ci_cd_config:
+    external: true
+  ci_cd_local:
+    external: true

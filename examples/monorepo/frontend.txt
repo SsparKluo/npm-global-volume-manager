@@ -1,0 +1,7 @@
+# Monorepo Frontend Packages
+vite
+@vitejs/plugin-react
+@vitejs/plugin-vue
+tailwindcss
+postcss
+autoprefixer

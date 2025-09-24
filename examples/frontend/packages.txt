@@ -1,0 +1,11 @@
+# Frontend Development Packages
+typescript
+@typescript-eslint/parser
+@typescript-eslint/eslint-plugin
+prettier
+eslint-config-prettier
+vite
+@vitejs/plugin-react
+tailwindcss
+postcss
+autoprefixer
